@@ -1,10 +1,11 @@
-.PHONY: help info demo compress-rle compress-lz77 compare decompress-rle decompress-lz77 build clean run-test
+.PHONY: help info demo compress-rle compress-lz77 compare decompress-rle decompress-lz77 build clean run-test push pull status sync
 
 # Variables
 BINARY_NAME=rle
 GO_CMD=go
 GO_RUN=$(GO_CMD) run .
 TEST_FILE=datos.txt
+BRANCH := $(shell git branch --show-current)
 
 help:
 	@echo "╔══════════════════════════════════════════════════════════════╗"
@@ -30,6 +31,12 @@ help:
 	@echo "  make build         → Compilar el proyecto"
 	@echo "  make clean         → Limpiar archivos generados"
 	@echo "  make run-test      → Ejecutar demo con datos.txt"
+	@echo ""
+	@echo "📦 GIT (rama actual: $(BRANCH)):"
+	@echo "  make push m='mensaje' → Add + Commit + Push a $(BRANCH)"
+	@echo "  make pull             → Pull desde origin/$(BRANCH)"
+	@echo "  make status           → Ver estado de git"
+	@echo "  make sync m='mensaje' → Pull + Push (sincronizar)"
 	@echo ""
 
 # INFORMACIÓN Y DEMOSTRACIÓN
@@ -101,6 +108,55 @@ clean:
 
 run-test: demo compare compress-rle compress-lz77
 	@echo "✅ Pruebas completadas"
+
+# ============================================
+# COMANDOS GIT
+# ============================================
+
+# Push rápido: make push m="tu mensaje"
+push:
+	@if [ -z "$(m)" ]; then \
+		echo "❌ Error: Debes proporcionar un mensaje"; \
+		echo "   Uso: make push m='tu mensaje de commit'"; \
+		exit 1; \
+	fi
+	@echo "📦 Agregando archivos..."
+	@git add .
+	@echo "✍️  Commiteando: $(m)"
+	@git commit -m "$(m)"
+	@echo "🚀 Pusheando a origin/$(BRANCH)..."
+	@git push origin $(BRANCH)
+	@echo "✅ Push completado exitosamente!"
+
+# Pull desde origin
+pull:
+	@echo "⬇️  Pulling desde origin/$(BRANCH)..."
+	@git fetch origin
+	@git pull origin $(BRANCH)
+	@echo "✅ Pull completado!"
+
+# Ver estado de git
+status:
+	@echo "📊 Estado de Git (rama: $(BRANCH)):"
+	@echo ""
+	@git status
+
+# Sincronizar (pull + push)
+sync:
+	@if [ -z "$(m)" ]; then \
+		echo "❌ Error: Debes proporcionar un mensaje"; \
+		echo "   Uso: make sync m='tu mensaje de commit'"; \
+		exit 1; \
+	fi
+	@echo "⬇️  Pulling cambios..."
+	@git pull origin $(BRANCH)
+	@echo "📦 Agregando archivos..."
+	@git add .
+	@echo "✍️  Commiteando: $(m)"
+	@git commit -m "$(m)"
+	@echo "🚀 Pusheando a origin/$(BRANCH)..."
+	@git push origin $(BRANCH)
+	@echo "✅ Sincronización completada!"
 
 # Por defecto, mostrar ayuda
 .DEFAULT_GOAL := help
